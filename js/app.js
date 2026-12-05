@@ -262,7 +262,6 @@ function montarEstrutura() {
       botaoIcone('sair', 'Sair', async () => { await store.sair(); usuario = null; telaLogin(); }, 'btn btn-fantasma')) : null);
 
   // Topo no padrão dos painéis PICAPS: faixa azul em degradê, selo com o logo e transição suave para a página.
-  refs.resumo = h('div', { class: 'hero-resumo', 'aria-label': 'Resumo do organograma' });
   const topo = h('header', { class: 'topo hero' },
     h('div', { class: 'hero-deco', html: HERO_TOPO + HERO_CIRCULOS }),
     h('a', { class: 'hero-seal', href: 'https://agora.fiocruz.br/picaps', target: '_blank', rel: 'noopener', 'aria-label': 'PICAPS no Ágora Fiocruz' },
@@ -270,7 +269,8 @@ function montarEstrutura() {
     h('div', { class: 'hero-text' },
       h('h1', { text: 'Organograma' }),
       h('p', { class: 'subtitle', text: 'Linhas de atuação, equipes e fluxo de trabalho' })),
-    refs.resumo);
+    h('div', { class: 'hero-gestao' },
+      h('img', { src: 'assets/logo-colaboratorio.webp', alt: 'CoLaboratório CTIS' })));
   const barra = h('div', { class: 'barra-acoes' }, acoes);
 
   const banner = store.demo ? h('div', { class: 'banner-demo' },
