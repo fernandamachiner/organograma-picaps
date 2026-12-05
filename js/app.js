@@ -268,7 +268,7 @@ function montarEstrutura() {
     h('a', { class: 'hero-seal', href: 'https://agora.fiocruz.br/picaps', target: '_blank', rel: 'noopener', 'aria-label': 'PICAPS no Ágora Fiocruz' },
       h('img', { src: 'assets/logo-picaps.png', alt: 'PICAPS — Plataforma de Inteligência Cooperativa com a Atenção Primária à Saúde' })),
     h('div', { class: 'hero-text' },
-      h('h1', { text: 'Organograma PICAPS' }),
+      h('h1', { text: 'Organograma' }),
       h('p', { class: 'subtitle', text: 'Linhas de atuação, equipes e fluxo de trabalho' })),
     refs.resumo);
   const barra = h('div', { class: 'barra-acoes' }, acoes);
