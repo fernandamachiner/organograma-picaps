@@ -537,3 +537,24 @@ label.leg-item { cursor: pointer; }
 .hero-gestao img { height: 150px; width: auto; display: block; padding: 8px 14px; background: #fff; border-radius: 16px; box-shadow: 0 8px 20px -10px rgba(0,0,0,.4); }
 @media (max-width: 1000px) { .hero-gestao img { height: 120px; } }
 @media (max-width: 760px) { .hero-gestao { display: none; } }
+
+/* os dois selos do topo (PICAPS e CoLaboratório CTIS) com a mesma altura, largura e formato */
+.hero-seal { justify-content: center; }
+.hero-seal img { height: 108px; }
+.hero-gestao { align-self: start; margin-top: -26px; display: flex; align-items: center; justify-content: center;
+  padding: 22px 22px 16px; background: #fff; border-radius: 0 0 22px 22px; box-shadow: 0 8px 20px -10px rgba(0,0,0,.4); transition: transform .2s; }
+.hero-gestao:hover { transform: translateY(2px); }
+.hero-gestao img { height: 108px; padding: 0; background: none; border-radius: 0; box-shadow: none; }
+.hero-seal, .hero-gestao { width: 224px; }
+@media (max-width: 1000px) {
+  .hero-seal img, .hero-gestao img { height: 92px; }
+  .hero-gestao { margin-top: -24px; }
+  .hero-seal, .hero-gestao { width: 196px; }
+}
+@media (max-width: 480px) { .hero-seal { width: auto; } .hero-seal img { height: 72px; } }
+@media (max-width: 760px) { .hero-gestao { display: none; } }
+/* logo do CTIS um pouco maior, com o cartão branco do mesmo tamanho do selo do PICAPS */
+.hero-gestao { padding: 10px 14px 8px; }
+.hero-gestao img { height: 128px; }
+@media (max-width: 1000px) { .hero-gestao img { height: 112px; } }
+@media (max-width: 1000px) { .hero-gestao { margin-top: -26px; } }
