@@ -1,6 +1,6 @@
 import { SEED } from '../data/seed.js';
 import { criarStore } from './store.js';
-import { icone, ICONES } from './icones.js?v=2';
+import { icone, ICONES } from './icones.js?v=3';
 
 const $app = document.getElementById('app');
 const $modais = document.getElementById('modais');
@@ -281,20 +281,25 @@ function montarEstrutura() {
     h('button', { class: 'btn-zoom', type: 'button', 'aria-label': 'Afastar', html: icone('menos', 18), onclick: () => zoomCentro(0.8) }),
     h('button', { class: 'btn-zoom', type: 'button', 'aria-label': 'Enquadrar tudo', html: icone('centro', 18), onclick: () => { ui.vista = { x: 0, y: 0, k: 1 }; aplicarVista(); } }));
 
+  refs.btnLegenda = botaoIcone('camadas', 'Legenda', () => alternarLegenda(), 'btn btn-peq btn-legenda');
+  refs.btnLegenda.setAttribute('aria-expanded', 'false');
+  refs.dicaZoom = h('div', { class: 'dica-zoom', role: 'status', 'aria-live': 'polite', hidden: true },
+    'Para aproximar, use Ctrl + rolagem (no Mac, ⌘ + rolagem) ou os botões + e −.');
   refs.area = h('main', { class: 'area-mapa' },
     h('div', { class: 'cabecalho-mapa' },
+      h('h2', { class: 'so-leitor', text: 'Organograma' }),
       h('div', { class: 'cab-linha' },
-        h('div', { class: 'cab-textos' },
-          h('h2', { text: 'Organograma' }),
-          h('p', { class: 'sutil', text: 'Clique numa linha de atuação ou num nome para ver e editar. Arraste para mover; aproxime para ver os nomes da equipe.' })),
-        refs.btnTela),
-      refs.filtros,
+        refs.filtros,
+        h('div', { class: 'cab-botoes' }, refs.btnLegenda, refs.btnTela)),
       refs.legenda),
-    refs.mapa, zoom, refs.ficha, refs.etapaInfo);
+    refs.mapa, zoom, refs.ficha, refs.etapaInfo, refs.dicaZoom);
   const rodape = h('footer', { class: 'rodape' },
     h('span', { text: 'Desenvolvido por: Fernanda Machiner, Maria Eduarda Silva, Jeferson Martins de Castro.' }));
   refs.indefinidos = h('section', { class: 'indefinidos', 'aria-label': 'Nomes com linha de atuação indefinida', hidden: true });
   $app.replaceChildren(topo, banner || '', refs.area, refs.indefinidos, rodape);
+  refs.topo = topo;
+  refs.banner = banner;
+  medirTopo();
 
   if (!ui.ouvintesGlobais) {
     ui.ouvintesGlobais = true;
@@ -310,8 +315,35 @@ function montarEstrutura() {
     });
     document.addEventListener('fullscreenerror', () => { /* bloqueado: o modo janela inteira continua */ });
     let t;
-    window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(aplicarVista, 120); });
+    window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { medirTopo(); aplicarVista(); }, 120); });
+    document.addEventListener('click', (ev) => {
+      if (!refs.legenda || !refs.legenda.classList.contains('aberta')) return;
+      if (ev.target.closest && (ev.target.closest('.legenda') || ev.target.closest('.btn-legenda'))) return;
+      alternarLegenda(false);
+    });
   }
+}
+
+// O mapa ocupa a altura da janela que sobra abaixo do topo (e do aviso de demonstração).
+function medirTopo() {
+  const alto = (refs.topo ? refs.topo.offsetHeight : 0) + (refs.banner ? refs.banner.offsetHeight + 12 : 0);
+  document.documentElement.style.setProperty('--topo-alt', `${alto}px`);
+}
+
+function alternarLegenda(abrir) {
+  if (!refs.legenda) return;
+  const ligar = abrir === undefined ? !refs.legenda.classList.contains('aberta') : abrir;
+  refs.legenda.classList.toggle('aberta', ligar);
+  refs.btnLegenda.setAttribute('aria-expanded', ligar ? 'true' : 'false');
+  refs.btnLegenda.classList.toggle('ativo', ligar);
+}
+
+function mostrarDicaZoom() {
+  if (!refs.dicaZoom) return;
+  refs.dicaZoom.hidden = false;
+  refs.dicaZoom.classList.add('visivel');
+  clearTimeout(ui.tDica);
+  ui.tDica = setTimeout(() => { refs.dicaZoom.classList.remove('visivel'); setTimeout(() => { refs.dicaZoom.hidden = true; }, 300); }, 1800);
 }
 
 /* ---------- tela cheia ---------- */
@@ -375,7 +407,8 @@ function montarLegenda() {
     h('div', { class: 'leg-sep' }),
     toggle('hier', 'Subníveis', amostra('<path d="M2 10 H32" stroke="#3B5BA9" stroke-width="1.6" opacity=".7"/>')),
     toggle('eixos', 'Linhas que trabalham juntas', amostra('<path d="M3 10 H31" stroke="#8792A6" stroke-width="7" stroke-linecap="round" opacity=".5"/>')),
-    toggle('pessoas', 'Pessoa ligada a outra linha', amostra('<path d="M2 10 H32" stroke="#E3A600" stroke-width="2.6" stroke-dasharray="6 5"/>')));
+    toggle('pessoas', 'Pessoa ligada a outra linha', amostra('<path d="M2 10 H32" stroke="#E3A600" stroke-width="2.6" stroke-dasharray="6 5"/>')),
+    h('p', { class: 'leg-dica', text: 'Clique numa linha de atuação ou num nome para ver e editar. Arraste para mover; aproxime (Ctrl + rolagem ou botões + e −) para ver os nomes da equipe.' }));
 }
 
 function renderFiltros() {
@@ -481,7 +514,7 @@ function desenharAnel(defs) {
   const segs = segmentosDoAnel();
   if (!segs.length) return g;
   const rIn = geo.rSetor + 14;
-  const rOut = geo.rSetor + 54;
+  const rOut = geo.rSetor + 86;
   const rMid = (rIn + rOut) / 2;
   const graus = (dist) => (dist / rMid) * (180 / Math.PI);
   const folga = 0.9;
@@ -498,22 +531,21 @@ function desenharAnel(defs) {
     });
     grupo.append(s('path', { d: arcoSetor(a0, a1, rIn, rOut), class: 'anel-faixa' }));
     // número da etapa no começo do arco
-    const pb = polar(rMid, a0 + graus(24));
-    grupo.append(s('circle', { cx: pb.x.toFixed(1), cy: pb.y.toFixed(1), r: 15, class: 'anel-num' }));
+    const pb = polar(rMid, a0 + graus(38));
+    grupo.append(s('circle', { cx: pb.x.toFixed(1), cy: pb.y.toFixed(1), r: 28, class: 'anel-num' }));
     grupo.append(s('text', { x: pb.x.toFixed(1), y: pb.y.toFixed(1), 'text-anchor': 'middle', 'dominant-baseline': 'central', class: 'txt-anel-num', text: String(num) }));
     // título acompanhando o arco (de cabeça para cima também na metade de baixo)
-    const t0 = a0 + graus(48);
+    const t0 = a0 + graus(76);
     const t1 = a1 - graus(10);
     if (t1 - t0 > 3) {
       const meio = (a0 + a1) / 2;
       const reverso = Math.sin((meio * Math.PI) / 180) > 0.05;
       const id = `anel-txt-${n}`;
       defs.append(s('path', { id, d: arcoAberto(rMid, t0, t1, reverso) }));
-      const caberia = Math.floor((rMid * ((t1 - t0) * Math.PI / 180)) / 9.6);
-      let titulo = et.titulo || `Etapa ${num}`;
-      if (titulo.length > caberia) titulo = caberia > 4 ? `${titulo.slice(0, caberia - 1)}…` : '';
+      const comp = rMid * ((t1 - t0) * Math.PI / 180);
+      const titulo = et.titulo || `Etapa ${num}`;
       const txt = s('text', { class: 'txt-anel', 'dominant-baseline': 'central' });
-      const tp = s('textPath', { href: `#${id}`, startOffset: '50%', 'text-anchor': 'middle', text: titulo });
+      const tp = s('textPath', { href: `#${id}`, startOffset: '50%', 'text-anchor': 'middle', text: titulo, 'data-titulo': titulo, 'data-comp': comp.toFixed(0) });
       tp.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', `#${id}`);
       txt.append(tp);
       grupo.append(txt);
@@ -708,7 +740,7 @@ function calcularLayout() {
 
   // mandalas-satélite: eixos fora do fluxo, à direita da principal e ligadas a ela
   const rSetor = rMax + 60;
-  const rRotulo = rSetor + 84;
+  const rRotulo = rSetor + 116;
   const sats = eixosSatelites();
   const satelites = [];
   const RS = [0, 100, 178, 246, 306, 360];
@@ -780,15 +812,27 @@ function pessoasPonte() {
   return set;
 }
 
+// Nome da linha de atuação e, na linha de baixo, o número de membros.
+// Acima da mandala, o texto cresce para cima, para não invadir o anel do fluxo.
+function rotuloLinha(x, y, ancora, acima, e, membros, k) {
+  const fx = Number(x).toFixed(1);
+  const fy = Number(y).toFixed(1);
+  const txt = s('text', { class: 'rot-linha', 'text-anchor': ancora, 'data-k': k });
+  const nome = s('tspan', { class: 'txt-setor', x: fx, y: fy, dy: acima ? '-1.15em' : null, fill: e.cor, text: e.sigla || e.nome });
+  const info = s('tspan', { class: 'txt-setor-info', x: fx, y: fy, dy: acima ? null : '1.3em', text: `${membros} ${membros === 1 ? 'membro' : 'membros'}` });
+  txt.append(nome, info);
+  return txt;
+}
+
 function renderMapa() {
   layout = calcularLayout();
   const ponte = pessoasPonte();
   const rS = geo.rSetor;
-  const rRotulo = rS + 54 + 30;
-  const lim = rRotulo + 240;
+  const rRotulo = rS + 86 + 30;
+  const lim = rRotulo + 480; // folga para os nomes das linhas, que crescem quando o mapa está afastado
   const sats = geo.satelites || [];
   const xMax = Math.max(lim, ...sats.map((x) => x.cx + x.ext + 40));
-  const yLim = Math.max(rRotulo + 80, ...sats.map((x) => Math.abs(x.cy) + x.ext + 90));
+  const yLim = Math.max(rRotulo + 170, ...sats.map((x) => Math.abs(x.cy) + x.ext + 170));
   const svg = s('svg', { viewBox: `${-lim} ${-yLim} ${lim + xMax} ${yLim * 2}`, class: 'svg-mapa', role: 'group', 'aria-label': 'Organograma: linhas de atuação, pessoas e conexões' });
   const vp = s('g', { class: 'vp' });
   const gSetores = s('g', { class: 'cam-setores' });
@@ -805,9 +849,9 @@ function renderMapa() {
     gSetores.append(s('circle', { cx: sat.cx.toFixed(1), cy: sat.cy.toFixed(1), r: sat.ext, class: 'setor setor-satelite', fill: sat.e.cor, stroke: sat.e.cor, 'data-k': k }));
     const membros = dados.pessoas.filter((pp) => pp.eixo_id === sat.e.id).length;
     // satélite de cima: nome acima do disco; de baixo: nome abaixo (não invade a vizinha)
-    const yTopo = sat.cy > 0 ? sat.cy + sat.ext + 40 : sat.cy - sat.ext - 46;
-    gSetores.append(s('text', { class: 'txt-setor', x: sat.cx.toFixed(1), y: yTopo.toFixed(1), 'text-anchor': 'middle', fill: sat.e.cor, 'data-k': k, text: sat.e.sigla || sat.e.nome }));
-    gSetores.append(s('text', { class: 'txt-setor-info', x: sat.cx.toFixed(1), y: (yTopo + 23).toFixed(1), 'text-anchor': 'middle', 'data-k': k, text: `${membros} ${membros === 1 ? 'membro' : 'membros'}` }));
+    const acima = sat.cy <= 0;
+    const yTopo = acima ? sat.cy - sat.ext - 24 : sat.cy + sat.ext + 40;
+    gSetores.append(rotuloLinha(sat.cx, yTopo, 'middle', acima, sat.e, membros, k));
   });
 
   layout.forEach((v, k) => {
@@ -819,11 +863,10 @@ function renderMapa() {
     const p = polar(rRotulo, v.a);
     const ancora = cos > 0.3 ? 'start' : cos < -0.3 ? 'end' : 'middle';
     // nome do eixo e, logo abaixo, o número de membros
-    const yNome = p.y + (sen > 0.3 ? 20 : sen < -0.3 ? -20 : -4);
-    const x = p.x.toFixed(1);
+    const acima = sen < -0.3;
+    const yNome = p.y + (sen > 0.3 ? 20 : acima ? -14 : -4);
     const membros = dados.pessoas.filter((pp) => pp.eixo_id === v.item.id).length;
-    gSetores.append(s('text', { class: 'txt-setor', x, y: yNome.toFixed(1), 'text-anchor': ancora, fill: v.item.cor, 'data-k': k, text: v.item.sigla || v.item.nome }));
-    gSetores.append(s('text', { class: 'txt-setor-info', x, y: (yNome + 23).toFixed(1), 'text-anchor': ancora, 'data-k': k, text: `${membros} ${membros === 1 ? 'membro' : 'membros'}` }));
+    gSetores.append(rotuloLinha(p.x, yNome, ancora, acima, v.item, membros, k));
   });
 
   // subníveis (hierarquia)
@@ -1236,6 +1279,15 @@ function aplicarVista() {
   const ctm = refs.svg && refs.svg.getScreenCTM();
   const escala = (ctm ? ctm.a : 1) * ui.vista.k;
   refs.svg.classList.toggle('perto', escala >= 0.62);
+  // textos principais mantêm um tamanho mínimo legível na tela, qualquer que seja o zoom
+  const inv = 1 / Math.max(escala, 0.01);
+  refs.svg.style.setProperty('--inv', inv.toFixed(3));
+  const fonteAnel = Math.min(54, Math.max(17, 10.5 * inv));
+  refs.svg.querySelectorAll('.txt-anel textPath').forEach((tp) => {
+    const titulo = tp.getAttribute('data-titulo') || '';
+    const cabe = Math.floor(Number(tp.getAttribute('data-comp')) / (fonteAnel * 0.6));
+    tp.textContent = titulo.length > cabe ? (cabe > 4 ? `${titulo.slice(0, cabe - 1)}…` : '') : titulo;
+  });
 }
 
 function paraSvg(svg, cx, cy) {
@@ -1267,6 +1319,7 @@ function configurarInteracao(svg) {
   let moveu = false;
 
   svg.addEventListener('wheel', (ev) => {
+    if (!ev.ctrlKey && !ev.metaKey && !emTelaCheia()) { mostrarDicaZoom(); return; }
     ev.preventDefault();
     esconderFicha();
     zoomEm(ev.clientX, ev.clientY, Math.exp(-ev.deltaY * 0.0015));
