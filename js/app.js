@@ -268,9 +268,7 @@ function montarEstrutura() {
       h('img', { src: 'assets/logo-picaps.png', alt: 'PICAPS — Plataforma de Inteligência Cooperativa com a Atenção Primária à Saúde' })),
     h('div', { class: 'hero-text' },
       h('h1', { text: 'Organograma' }),
-      h('p', { class: 'subtitle', text: 'Linhas de atuação, equipes e fluxo de trabalho' })),
-    h('div', { class: 'hero-gestao' },
-      h('img', { src: 'assets/logo-colaboratorio.webp', alt: 'CoLaboratório CTIS' })));
+      h('p', { class: 'subtitle', text: 'Linhas de atuação, equipes e fluxo de trabalho' })));
   const barra = h('div', { class: 'barra-acoes' }, acoes);
 
   const banner = store.demo ? h('div', { class: 'banner-demo' },
