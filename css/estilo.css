@@ -413,3 +413,64 @@ label.leg-item { cursor: pointer; }
 /* rodapé */
 .rodape { margin: 0 24px 24px; padding: 14px 4px 0; border-top: 1px solid var(--linha); color: var(--sutil); font-size: 13px; text-align: center; }
 @media (max-width: 860px) { .rodape { margin: 0 12px 16px; font-size: 12px; } }
+
+/* =====================================================================
+   Layout do painel (dez/2026): mapa ocupando a janela, legenda recolhível,
+   rolagem sem zoom acidental e textos com tamanho mínimo legível
+   ===================================================================== */
+.so-leitor { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* topo numa linha só, mais baixo */
+.topo { flex-wrap: nowrap; padding: 8px 20px; gap: 12px; }
+.logo { height: 44px; }
+.titulo strong { font-size: 17px; }
+.acoes { flex-wrap: nowrap; }
+.busca { width: clamp(180px, 22vw, 300px); }
+@media (max-width: 1180px) { .titulo span { display: none; } }
+@media (max-width: 1020px) and (min-width: 861px) { .acoes .btn .txt { display: none; } .acoes .btn { padding: 8px 10px; } }
+
+/* a área do mapa ocupa a altura que sobra da janela */
+.area-mapa { display: flex; flex-direction: column; margin: 12px 20px 20px;
+  height: max(460px, calc(100dvh - var(--topo-alt, 72px) - 32px)); }
+.area-mapa .mapa { flex: 1; height: auto; min-height: 0; }
+.cabecalho-mapa { padding: 10px 14px 6px; gap: 0; }
+.cab-linha { align-items: center; }
+.cab-linha .filtros { flex: 1; min-width: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; padding: 2px 2px 4px; mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); }
+.cab-linha .chip-filtro { flex: none; }
+.cab-botoes { display: flex; gap: 6px; flex: none; }
+.btn-legenda.ativo { background: #EEF2F8; border-color: #B9C7E2; color: var(--azul); }
+
+/* legenda: painel flutuante sobre o mapa, aberto pelo botão */
+.cabecalho-mapa .legenda { display: none; position: absolute; top: calc(100% + 4px); right: 14px; z-index: 7; width: min(330px, calc(100% - 28px));
+  flex-direction: column; align-items: stretch; gap: 2px; padding: 12px 14px; background: #fff; border: 1px solid var(--linha); border-radius: 14px; box-shadow: var(--sombra); }
+.cabecalho-mapa .legenda.aberta { display: flex; }
+.cabecalho-mapa .legenda .leg-sep { width: 100%; height: 1px; margin: 6px 0; display: block; }
+.cabecalho-mapa .legenda .leg-titulo { display: block; margin-bottom: 4px; }
+.cabecalho-mapa .legenda .leg-dica { margin: 8px 0 0; font-size: 12px; color: var(--sutil); line-height: 1.4; }
+
+/* aviso de como aproximar (aparece quando a pessoa rola sobre o mapa) */
+.dica-zoom { position: absolute; left: 50%; top: 64px; transform: translateX(-50%); z-index: 8; padding: 8px 14px; border-radius: 10px;
+  background: rgba(28, 35, 48, .9); color: #fff; font-size: 13px; pointer-events: none; opacity: 0; transition: opacity .25s; max-width: calc(100% - 40px); text-align: center; }
+.dica-zoom.visivel { opacity: 1; }
+
+/* textos do mapa com tamanho mínimo na tela (--inv = 1 / escala atual) */
+.rot-linha { pointer-events: none; }
+.txt-setor { font-size: max(24px, calc(12px * var(--inv, 1))); }
+.txt-setor-info { font-size: max(16px, calc(10px * var(--inv, 1))); fill: var(--sutil); font-weight: 600; }
+.txt-anel { font-size: min(54px, max(17px, calc(10.5px * var(--inv, 1)))); }
+.txt-anel-num { font-size: min(34px, max(16px, calc(10px * var(--inv, 1)))); }
+
+/* tela cheia: a barra de filtros some, fica só o botão de sair */
+.area-mapa.tela-cheia { height: auto; }
+.area-mapa.tela-cheia .btn-legenda { display: none; }
+
+@media (max-width: 860px) {
+  .topo { flex-wrap: wrap; }
+  .acoes { flex-wrap: wrap; }
+  .area-mapa { margin: 10px 12px 16px; height: auto; }
+  .area-mapa .mapa { flex: none; height: 68vh; }
+  .btn-legenda .txt { display: none; }
+  .busca { width: 100%; }
+  .txt-setor { font-size: max(24px, calc(6.5px * var(--inv, 1))); }
+  .txt-setor-info { font-size: max(16px, calc(5.5px * var(--inv, 1))); }
+}
