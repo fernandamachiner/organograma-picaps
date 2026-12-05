@@ -931,7 +931,7 @@ function renderMapa() {
       s('text', { class: 'txt-hub-nome', 'text-anchor': 'middle', y: -18, text: coord.nome }),
       s('line', { x1: -40, x2: 40, y1: -6, y2: -6, class: 'hub-divisor' }),
       s('text', { class: 'txt-hub-num', 'text-anchor': 'middle', y: 40, text: String(dados.pessoas.length) }),
-      s('text', { class: 'txt-hub', 'text-anchor': 'middle', y: 62, text: 'pessoas' }));
+      s('text', { class: 'txt-hub', 'text-anchor': 'middle', y: 68, text: 'pessoas' }));
   } else {
     gCentro.append(s('circle', { r: 100, class: 'hub' }));
     gCentro.append(s('text', { class: 'txt-hub-num', 'text-anchor': 'middle', y: -4, text: String(dados.pessoas.length) }));
@@ -989,7 +989,8 @@ function noPessoa(v, k, ehPonte) {
   const folga = v.r + (ehPonte ? 5 : 0);
   g.append(s('text', {
     class: `txt-nome${ref ? ' forte' : ' membro'}`, 'text-anchor': 'middle',
-    y: fora ? folga + 19 : -(folga + 8), text: p.nome,
+    // abaixo do nó o texto cresce para baixo (hanging); acima, para cima: a fonte pode aumentar sem cobrir o círculo
+    y: fora ? folga + 5 : -(folga + 8), 'dominant-baseline': fora ? 'hanging' : null, text: p.nome,
   }));
   ligarNo(g, k);
   return g;
