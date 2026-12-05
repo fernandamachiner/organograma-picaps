@@ -227,6 +227,10 @@ async function abrirApp() {
   });
 }
 
+// Desenho decorativo do topo (curvas de nível e círculos), o mesmo dos demais painéis PICAPS.
+const HERO_TOPO = '<svg class="hero-topo" viewBox="0 0 1320 240" preserveAspectRatio="none" aria-hidden="true"><path d="M0,30.0 60,44.4 120,51.1 180,48.5 240,41.6 300,37.7 360,40.0 420,44.9 480,45.4 540,36.9 600,22.2 660,9.2 720,4.9 780,10.3 840,19.4 900,24.9 960,23.8 1020,20.3 1080,21.3 1140,30.5 1200,44.6 1260,55.4 1320,56.5"/><path d="M0,72.0 60,76.9 120,72.1 180,63.1 240,57.5 300,58.3 360,61.9 420,61.3 480,52.5 540,38.5 600,27.2 660,25.3 720,33.1 780,44.2 840,51.0 900,51.0 960,48.1 1020,49.3 1080,58.0 1140,70.7 1200,79.2 1260,77.8 1320,67.1"/><path d="M0,100.8 60,93.6 120,82.6 180,75.5 240,75.3 300,78.2 360,77.3 420,68.9 480,56.2 540,47.1 600,47.8 660,57.9 720,70.7 780,78.5 840,78.7 900,75.7 960,76.5 1020,84.1 1080,94.8 1140,100.9 1200,96.9 1260,84.3 1320,70.4"/><path d="M0,112.9 60,100.2 120,92.1 180,91.6 240,94.5 300,94.0 360,86.7 420,75.8 480,69.1 540,72.4 600,84.6 660,98.6 720,106.5 780,106.3 840,102.5 900,102.1 960,108.2 1020,116.8 1080,120.5 1140,114.3 1200,100.2 1260,86.0 1320,79.1"/><path d="M0,116.5 60,108.1 120,107.9 180,111.6 240,112.2 300,106.3 360,97.5 420,93.3 480,98.9 540,112.6 600,127.0 660,134.4 720,133.1 780,127.8 840,125.9 900,130.1 960,136.7 1020,138.3 1080,130.3 1140,115.5 1200,101.7 1260,96.2 1320,99.9"/><path d="M0,124.1 60,125.0 120,130.1 180,132.2 240,128.1 300,121.4 360,119.3 420,126.6 480,141.3 540,155.3 600,161.5 660,158.3 720,151.3 780,147.6 840,150.0 900,154.8 960,154.8 1020,145.8 1080,131.0 1140,118.4 1200,114.8 1260,120.7 1320,130.0"/><path d="M0,143.5 60,150.4 120,154.3 180,152.0 240,147.0 300,146.6 360,155.1 420,169.8 480,182.8 540,187.1 600,181.7 660,172.6 720,167.2 780,168.2 840,171.7 900,170.7 960,161.5 1020,147.4 1080,136.6 1140,135.5 1200,143.8 1260,154.9 1320,161.5"/><path d="M0,172.9 60,178.5 120,177.7 180,174.1 240,174.7 300,183.5 360,197.5 420,208.9 480,210.7 540,202.9 600,191.8 660,185.0 720,185.1 780,187.9 840,186.7 900,178.0 960,165.3 1020,156.8 1080,158.2 1140,168.9 1200,181.6 1260,189.0 1320,188.9"/><path d="M0,204.5 60,204.7 120,201.8 180,202.7 240,211.1 300,223.8 360,233.0 420,232.2 480,222.0 540,209.3 600,201.5 660,201.3 720,204.3 780,203.5 840,195.9 900,185.2 960,179.1 1020,183.1 1080,195.7 1140,209.6 1200,217.1 1260,216.5 1320,212.6"/></svg>';
+const HERO_CIRCULOS = '<svg class="hero-circles" viewBox="0 0 400 400" aria-hidden="true"><circle cx="200" cy="200" r="190"/><circle cx="200" cy="200" r="150" stroke-dasharray="60 18 4 18"/><circle cx="200" cy="200" r="112"/><circle cx="200" cy="200" r="78" stroke-dasharray="2 10"/><circle cx="62" cy="88" r="9" class="dot"/><circle cx="352" cy="300" r="6" class="dot"/><circle cx="330" cy="70" r="14" class="ring"/></svg>';
+
 function botaoIcone(nomeIcone, texto, onclick, classe = 'btn') {
   return h('button', { class: classe, type: 'button', onclick, 'aria-label': texto, title: texto }, h('span', { class: 'ico', html: icone(nomeIcone, 16) }), h('span', { class: 'txt' }, texto));
 }
@@ -257,11 +261,17 @@ function montarEstrutura() {
       h('span', { class: 'email', title: usuario.email, text: usuario.email }),
       botaoIcone('sair', 'Sair', async () => { await store.sair(); usuario = null; telaLogin(); }, 'btn btn-fantasma')) : null);
 
-  const topo = h('header', { class: 'topo' },
-    h('div', { class: 'marca' },
-      h('img', { src: 'assets/logo-picaps.png', alt: 'PICAPS — Plataforma de Inteligência Cooperativa com a Atenção Primária à Saúde', class: 'logo' }),
-      h('div', { class: 'titulo' }, h('strong', { text: 'Organograma' }), h('span', { text: 'Linhas de atuação, equipes e fluxo de trabalho' }))),
-    acoes);
+  // Topo no padrão dos painéis PICAPS: faixa azul em degradê, selo com o logo e transição suave para a página.
+  refs.resumo = h('div', { class: 'hero-resumo', 'aria-label': 'Resumo do organograma' });
+  const topo = h('header', { class: 'topo hero' },
+    h('div', { class: 'hero-deco', html: HERO_TOPO + HERO_CIRCULOS }),
+    h('a', { class: 'hero-seal', href: 'https://agora.fiocruz.br/picaps', target: '_blank', rel: 'noopener', 'aria-label': 'PICAPS no Ágora Fiocruz' },
+      h('img', { src: 'assets/logo-picaps.png', alt: 'PICAPS — Plataforma de Inteligência Cooperativa com a Atenção Primária à Saúde' })),
+    h('div', { class: 'hero-text' },
+      h('h1', { text: 'Organograma PICAPS' }),
+      h('p', { class: 'subtitle', text: 'Linhas de atuação, equipes e fluxo de trabalho' })),
+    refs.resumo);
+  const barra = h('div', { class: 'barra-acoes' }, acoes);
 
   const banner = store.demo ? h('div', { class: 'banner-demo' },
     h('span', {}, h('b', {}, 'Modo demonstração. '), 'As edições ficam salvas só neste navegador. Configure o Supabase (veja o README) para ativar o login e os dados compartilhados.'),
@@ -296,7 +306,7 @@ function montarEstrutura() {
   const rodape = h('footer', { class: 'rodape' },
     h('span', { text: 'Desenvolvido por: Fernanda Machiner, Maria Eduarda Silva, Jeferson Martins de Castro.' }));
   refs.indefinidos = h('section', { class: 'indefinidos', 'aria-label': 'Nomes com linha de atuação indefinida', hidden: true });
-  $app.replaceChildren(topo, banner || '', refs.area, refs.indefinidos, rodape);
+  $app.replaceChildren(topo, barra, banner || '', refs.area, refs.indefinidos, rodape);
   refs.topo = topo;
   refs.banner = banner;
   medirTopo();
@@ -326,7 +336,7 @@ function montarEstrutura() {
 
 // O mapa ocupa a altura da janela que sobra abaixo do topo (e do aviso de demonstração).
 function medirTopo() {
-  const alto = (refs.topo ? refs.topo.offsetHeight : 0) + (refs.banner ? refs.banner.offsetHeight + 12 : 0);
+  const alto = refs.banner ? refs.banner.offsetHeight + 12 : 0;
   document.documentElement.style.setProperty('--topo-alt', `${alto}px`);
 }
 
@@ -423,8 +433,24 @@ function renderFiltros() {
   }));
 }
 
+// Números do topo: pessoas, linhas de atuação, etapas do fluxo e conexões.
+function renderResumo() {
+  if (!refs.resumo) return;
+  const item = (n, rot) => h('div', { class: 'kpi' }, h('b', { text: String(n) }), h('span', { text: rot }));
+  const np = dados.pessoas.length;
+  const ne = dados.eixos.length;
+  const nf = dados.fluxo_etapas.length;
+  const nc = dados.conexoes.length;
+  refs.resumo.replaceChildren(
+    item(np, np === 1 ? 'pessoa' : 'pessoas'),
+    item(ne, ne === 1 ? 'linha de atuação' : 'linhas de atuação'),
+    item(nf, nf === 1 ? 'etapa do fluxo' : 'etapas do fluxo'),
+    item(nc, nc === 1 ? 'conexão' : 'conexões'));
+}
+
 function renderTudo() {
   if (!refs.mapa) return;
+  renderResumo();
   renderFiltros();
   renderMapa();
   renderFluxo();
