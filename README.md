@@ -1,6 +1,6 @@
 # PICAPS · Eixos e Conexões
 
-> Cópia independente de [jefersonunb/organograma](https://github.com/jefersonunb/organograma), feita em 04/12/2026 com o mesmo visual e layout. Os dados do banco original foram exportados para `data/seed.js` e o site roda em **modo demonstração**: sem login, e as edições ficam salvas só no navegador de quem usa. Para dados compartilhados, configure um Supabase próprio (passos abaixo) e preencha `config.js`.
+> Cópia independente de [jefersonunb/organograma](https://github.com/jefersonunb/organograma), feita em 04/12/2026 com o mesmo visual e layout. Publicada em <https://fernandamachiner.github.io/organograma-picaps/>. Os dados ficam num banco Supabase próprio (projeto `organograma-picaps`, região São Paulo), carregado em 05/12/2026 com os dados do organograma original. O site está em **acesso livre**: qualquer pessoa com o link vê e edita, e as edições aparecem para todos. O arquivo `data/seed.js` guarda uma cópia dos mesmos dados, usada só se `config.js` ficar sem Supabase (modo demonstração).
 
 Aplicação web que mostra os **eixos** da equipe e suas **conexões**, com as pessoas de cada eixo em subníveis. Tem também o **fluxo metodológico** de trabalho entre os eixos.
 
@@ -24,7 +24,7 @@ Informações de bolsa e custo foram retiradas da aplicação (dezembro de 2026)
 
 ## Voltar a restringir o acesso
 
-No repositório original, o site está em **acesso livre**, definido por `ACESSO_LIVRE: true` em `config.js` e pela migração `supabase/migracao-003-acesso-livre.sql`. Para voltar a exigir login:
+Hoje o site está em **acesso livre**, definido por `ACESSO_LIVRE: true` em `config.js` e pela migração `supabase/migracao-003-acesso-livre.sql`. Para voltar a exigir login:
 
 1. No Supabase (SQL Editor), rode de novo as partes "3) Quem pode o quê" e "5) Cofre" de `supabase/schema.sql`.
 2. Em `config.js`, troque para `ACESSO_LIVRE: false` e publique.
@@ -47,7 +47,7 @@ A chave `anon` do arquivo `config.js` é pública por natureza; o que protege os
 
 1. Crie uma conta e um projeto em <https://supabase.com> (o plano gratuito basta).
 2. No projeto, abra **SQL Editor → New query**.
-3. Abra `supabase/schema.sql` e **confira o e-mail de quem vai administrar (hoje: jefersonunb@gmail.com)**. Cole o arquivo no editor e clique em **Run**.
+3. Abra `supabase/schema.sql` e **confira o e-mail de quem vai administrar (neste banco: machinerfernanda@gmail.com)**. Cole o arquivo no editor e clique em **Run**.
 4. Numa nova query, cole `supabase/seed.sql` e clique em **Run**. Isso carrega eixos, pessoas, conexões e fluxo.
 5. Em **Project Settings → API**, copie a **Project URL** e a chave **anon public**.
 
