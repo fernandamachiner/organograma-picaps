@@ -433,19 +433,15 @@ function renderFiltros() {
   }));
 }
 
-// Números do topo: pessoas, linhas de atuação, etapas do fluxo e conexões.
+// Números do topo: pessoas e linhas de atuação.
 function renderResumo() {
   if (!refs.resumo) return;
   const item = (n, rot) => h('div', { class: 'kpi' }, h('b', { text: String(n) }), h('span', { text: rot }));
   const np = dados.pessoas.length;
   const ne = dados.eixos.length;
-  const nf = dados.fluxo_etapas.length;
-  const nc = dados.conexoes.length;
   refs.resumo.replaceChildren(
     item(np, np === 1 ? 'pessoa' : 'pessoas'),
-    item(ne, ne === 1 ? 'linha de atuação' : 'linhas de atuação'),
-    item(nf, nf === 1 ? 'etapa do fluxo' : 'etapas do fluxo'),
-    item(nc, nc === 1 ? 'conexão' : 'conexões'));
+    item(ne, ne === 1 ? 'linha de atuação' : 'linhas de atuação'));
 }
 
 function renderTudo() {
