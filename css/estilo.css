@@ -474,3 +474,59 @@ label.leg-item { cursor: pointer; }
   .txt-setor { font-size: max(24px, calc(6.5px * var(--inv, 1))); }
   .txt-setor-info { font-size: max(16px, calc(5.5px * var(--inv, 1))); }
 }
+
+/* =====================================================================
+   Topo no padrão dos painéis PICAPS (faixa azul em degradê, selo do logo
+   e transição suave para a página), como no painel eixos-ods
+   ===================================================================== */
+.topo.hero { --navy: #0B3B6F; --teal: #0E6B6E; --green: #2E9C4A;
+  position: relative; overflow: hidden; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 18px 32px;
+  margin: 16px 20px 0; padding: 26px 32px 56px; border: 0; border-radius: 18px 18px 0 0; color: #fff; backdrop-filter: none;
+  background: radial-gradient(90% 160% at 100% 0%, rgba(46,156,74,.55) 0%, transparent 60%), linear-gradient(115deg, var(--navy) 0%, #0D4E73 45%, var(--teal) 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 56px), rgba(0,0,0,.55) calc(100% - 26px), transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 56px), rgba(0,0,0,.55) calc(100% - 26px), transparent 100%); }
+.topo.hero { position: relative; top: auto; z-index: 1; flex-wrap: initial; justify-content: initial; }
+.hero-deco { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.hero-deco .hero-topo { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: #fff; stroke-opacity: .09; stroke-width: 1.2; }
+.hero-deco .hero-circles { position: absolute; right: -90px; top: 50%; width: 420px; height: 420px; transform: translateY(-50%); fill: none; stroke: #fff; stroke-opacity: .14; stroke-width: 1.4; }
+.hero-deco .hero-circles .dot { fill: #fff; fill-opacity: .35; stroke: none; }
+.hero-deco .hero-circles .ring { stroke-opacity: .5; stroke-width: 2; }
+.hero > :not(.hero-deco) { position: relative; z-index: 1; }
+.hero-seal { align-self: start; display: flex; align-items: center; margin-top: -26px; padding: 22px 22px 16px; background: #fff; border-radius: 0 0 22px 22px;
+  box-shadow: 0 8px 20px -10px rgba(0,0,0,.4); transition: transform .2s; }
+.hero-seal:hover { transform: translateY(2px); }
+.hero-seal img { height: 92px; width: auto; display: block; }
+.hero-text { min-width: 0; }
+.hero-text h1 { margin: 0; font-family: Archivo, Inter, system-ui, sans-serif; font-weight: 800; font-size: clamp(1.6rem, 3.2vw, 2.4rem); line-height: 1.08; letter-spacing: -.01em; color: #fff; }
+.hero-text .subtitle { margin: 8px 0 0; font-size: 1.05rem; color: rgba(255,255,255,.82); }
+.hero-resumo { display: grid; grid-template-columns: repeat(2, auto); gap: 10px 22px; }
+.hero-resumo .kpi { display: flex; align-items: baseline; gap: 7px; white-space: nowrap; }
+.hero-resumo .kpi b { font-family: Archivo, Inter, system-ui, sans-serif; font-weight: 800; font-size: 1.7rem; line-height: 1; color: #fff; }
+.hero-resumo .kpi span { font-size: .82rem; font-weight: 600; color: #BFE8C9; text-transform: lowercase; }
+
+/* barra de busca e ações logo abaixo do topo */
+.barra-acoes { position: relative; z-index: 15; display: flex; justify-content: flex-end; margin: -30px 20px 0; padding: 0 12px; }
+.barra-acoes .acoes { flex-wrap: wrap; justify-content: flex-end; }
+.barra-acoes .btn { background: #fff; }
+
+/* o topo deixou de ficar fixo: o mapa usa a altura da janela */
+.area-mapa { height: max(460px, calc(100dvh - var(--topo-alt, 0px) - 24px)); }
+
+@media (max-width: 1000px) {
+  .topo.hero { gap: 16px 22px; padding: 24px 24px 52px; }
+  .hero-deco .hero-circles { width: 300px; height: 300px; right: -70px; }
+  .hero-resumo { grid-template-columns: repeat(2, auto); gap: 8px 16px; }
+  .hero-resumo .kpi b { font-size: 1.35rem; }
+}
+@media (max-width: 760px) {
+  .topo.hero { grid-template-columns: auto 1fr; margin: 10px 12px 0; }
+  .hero-resumo { grid-column: 1 / -1; grid-template-columns: repeat(4, auto); justify-content: start; }
+  .barra-acoes { margin: -26px 12px 0; padding: 0; justify-content: stretch; }
+  .barra-acoes .acoes { width: 100%; }
+}
+@media (max-width: 480px) {
+  .topo.hero { grid-template-columns: 1fr; padding-bottom: 66px; }
+  .hero-seal { justify-self: start; }
+  .hero-seal img { height: 72px; }
+  .hero-resumo { grid-template-columns: repeat(2, auto); }
+}
